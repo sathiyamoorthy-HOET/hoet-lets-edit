@@ -17,6 +17,8 @@ The editor confirms Premiere settings and provides the mounted MediaVault path a
 
 The [prerequisite inventory](skills/setup/prerequisites.md) separates automatic local checks from editor-confirmed and session-dependent integrations. Missing optional tools are surfaced with a fallback before they are needed.
 
+The [optional production capabilities map](skills/production-extensions.md) routes requests for Manim, faceless Shorts, object separation, sound design, external Premiere MCP, and Resolve scripting without assuming those tools are installed or bundling third-party repositories.
+
 ## Step 3 review
 
 `/hoet-lets-edit:lets-edit` resumes a saved run in the chosen folder. To reopen a specific run, include `--run ID`. Use `--new` to start a separate revision. Once the mandatory approvals are saved, the command prepares a Premiere handoff with a safe-zone guide and, when a timed transcript is available, an SRT and the approved caption track style. Reopening a prepared run returns the same handoff, then follows the matching video-type recipe.
