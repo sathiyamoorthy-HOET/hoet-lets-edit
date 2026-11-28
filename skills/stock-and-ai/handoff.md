@@ -1,0 +1,7 @@
+# Stock and generated assets
+
+For a finished stock download, run `stock-receive --project PATH --run ID --input DOWNLOAD --tag KEYWORD`. Repeat `--tag` for project keywords. Add `indian footage verified` only when provenance supports it. The mover preserves existing files and returns a project-local receipt. When MediaVault has filed and tagged the clip, run `stock-finish --project PATH --run ID --receipt RECEIPT`. It verifies the filed asset, appends project keywords, and returns its link path. If filing or metadata is pending, report the receipt once and wait for MediaVault or the editor to confirm a change before checking again. Leave duplicates where they are.
+
+The Adobe Envato and Storyblocks panels are editor-operated. A connector is for search and shortlisting only. If the connector is unavailable, report the query for the editor to run in the service.
+
+Generation uses the lowest-credit available model at 720p, or 1080p for Aditya Kachave videos. DraftDeck and Higgsfield use the same generation service. Keep each prompt in the project's AI Prompts folder. Link the eligible Higgsfield sync result from MediaVault. For a finished, project-specific DraftDeck download, use `ai-move --project PATH --run ID --kind draftdeck --input DOWNLOAD` until the DraftDeck sync is available. Confirm the source belongs to this project using the existing project context. For other known project AI downloads left in Desktop or Downloads, use `--kind stray` to move them into AI Prompts without a second prompt. Leave duplicates in place.
