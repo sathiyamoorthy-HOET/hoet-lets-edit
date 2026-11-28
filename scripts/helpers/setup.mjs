@@ -53,6 +53,16 @@ function probeGit() {
     : { ok: false, action: darwin ? 'Run xcode-select --install in Terminal, then verify that git --version works.' : 'Install or repair Git for Windows and restart Claude Code.' };
 }
 
+function probeProgram(program, args) {
+  const result = run(program, args, { timeout: 8000, maxBuffer: 1024 * 1024 });
+  const available = result.status === 0 && !result.error;
+  return {
+    available,
+    ...(available && { version: (result.stdout || result.stderr || '').trim().split(/\r?\n/u)[0].slice(0, 200) }),
+    ...(!available && { action: `Install ${program} and make sure it is available on PATH, then restart the editor session.` }),
+  };
+}
+
 export function checkFonts(families) {
   if (!families.length) throw new Error('Supply at least one font family.');
   let installed = [];
@@ -90,10 +100,21 @@ export function inspectSetup() {
   return {
     config: configPath(),
     os: process.platform,
+    runtime: { node: process.versions.node, supported: Number(process.versions.node.split('.')[0]) >= 22 },
     git: probeGit(),
     mediaVault: mediaVault ?? null,
     suggestedMediaVault: defaultLibrary,
     whisperModel: saved.whisperModel ?? null,
+    transcription: {
+      ffmpeg: probeProgram('ffmpeg', ['-version']),
+      whisperCli: probeProgram('whisper-cli', ['--help']),
+      model: saved.whisperModel
+        ? (fs.existsSync(saved.whisperModel) && fs.statSync(saved.whisperModel).isFile()
+          ? { available: true, path: saved.whisperModel }
+          : { available: false, path: saved.whisperModel, action: 'Choose a readable local ggml model file or use an existing transcript.' })
+        : { available: false, action: 'Optional: save a local ggml model path if this editor needs to transcribe audio.' },
+    },
+    adobePanels: saved.adobePanels ?? 'not-confirmed',
     fonts: saved.fonts?.length ? checkFonts(saved.fonts) : null,
     premiere: {
       confirmed2027: saved.premiere?.confirmed2027 === true,
@@ -110,6 +131,13 @@ export function saveSetup(values) {
   if (values.library) saved.mediaVault = mediaVaultDirectory(values.library);
   if (values.font?.length) saved.fonts = values.font;
   if (values['whisper-model']) saved.whisperModel = whisperModelPath(values['whisper-model']);
+  if (values['adobe-panels']) {
+    const status = values['adobe-panels'];
+    if (!['both', 'premiere', 'after-effects', 'none', 'unknown'].includes(status)) {
+      throw new Error('--adobe-panels must be both, premiere, after-effects, none, or unknown.');
+    }
+    saved.adobePanels = status;
+  }
   const premiere = saved.premiere ?? {};
   if (values['premiere-2027']) premiere.confirmed2027 = true;
   for (const setting of premiereSettings) {

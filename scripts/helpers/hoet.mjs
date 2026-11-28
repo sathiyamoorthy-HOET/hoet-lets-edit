@@ -7,11 +7,13 @@ import { approve, approvedRun, beginWorkflow, projectPath, resume, status } from
 import { captionFile, parseSrt, transcribe } from './captions.mjs';
 import { checkSafeZones, writeGuide } from './safe-zones.mjs';
 import { prepareEdit } from './prepare-edit.mjs';
+import { createAdobePlan } from './adobe-plan.mjs';
+import { checkAdobeCompatibility } from './adobe-compatibility.mjs';
 import { finishStock, moveAi, pickLibrary, receiveStock, savePrompt } from './media-vault.mjs';
 
 const commands = new Map([
   ['setup-check', [[], () => inspectSetup()]],
-  ['setup-save', [['library', 'font*', 'whisper-model', 'premiere-2027?', 'auto-transcribe?', 'south-asian-text?'], saveSetup]],
+  ['setup-save', [['library', 'font*', 'whisper-model', 'adobe-panels', 'premiere-2027?', 'auto-transcribe?', 'south-asian-text?'], saveSetup]],
   ['check-fonts', [['font*'], values => checkFonts(values.font ?? [])]],
   ['begin', [['project', 'intake', 'new?'], values => beginWorkflow(projectPath(values.project), required(values, 'intake'), values.new)]],
   ['resume', [['project', 'run'], values => resume(projectPath(values.project), values.run)]],
@@ -19,6 +21,8 @@ const commands = new Map([
   ['approve', [['project', 'run', 'stage', 'proposal', 'reply'], values =>
     approve(projectPath(values.project), values.run, values.stage, required(values, 'proposal'), values.reply)]],
   ['prepare-edit', [['project', 'run', 'input', 'offset-ms', 'no-dialogue?'], withRun(prepareEdit)]],
+  ['adobe-plan', [['project', 'run', 'input', 'out'], withRun(createAdobePlan)]],
+  ['adobe-compat-check', [[], () => checkAdobeCompatibility()]],
   ['glossary-fix', [['project', 'input', 'out'], values => {
     const project = projectPath(values.project);
     const input = existingFile(project, required(values, 'input'));

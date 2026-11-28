@@ -1,0 +1,8 @@
+body { margin: 0; padding: 14px; color: #e9e9e9; background: #252525; font: 13px/1.45 system-ui, sans-serif; }
+h1 { margin: 0 0 8px; font-size: 18px; }
+p { color: #c9c9c9; }
+button { margin: 6px 0; padding: 8px 10px; color: #fff; background: #3978e8; border: 0; border-radius: 4px; }
+button:disabled { color: #888; background: #404040; }
+pre { padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; background: #181818; border: 1px solid #454545; border-radius: 4px; }
+.check { display: block; margin: 10px 0; }
+.note { font-size: 11px; }

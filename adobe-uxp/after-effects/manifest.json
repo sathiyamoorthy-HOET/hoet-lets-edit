@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 5,
+  "id": "in.houseofedtech.hoetletsedit.aftereffects",
+  "name": "HOET Let's Edit for After Effects",
+  "version": "0.1.0",
+  "main": "index.html",
+  "host": {
+    "app": "aftereffects",
+    "minVersion": "27.0.0",
+    "maxVersion": "27.99.99"
+  },
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "panel",
+      "label": { "default": "HOET Let's Edit" },
+      "minimumSize": { "width": 280, "height": 300 },
+      "preferredDockedSize": { "width": 340, "height": 500 }
+    }
+  ],
+  "requiredPermissions": {
+    "localFileSystem": "request"
+  }
+}

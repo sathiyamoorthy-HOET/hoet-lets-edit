@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="panel.css">
+  </head>
+  <body>
+    <main id="panel" aria-live="polite">
+      <h1>HOET Let's Edit</h1>
+      <p id="host-status">Checking After Effects version…</p>
+      <p>Choose an approved edit plan to create an editable title composition in the open AE project.</p>
+      <button id="load-plan" type="button">Choose edit plan</button>
+      <pre id="plan-summary">No plan selected.</pre>
+      <label class="check"><input id="confirm-apply" type="checkbox"> I reviewed this plan and approve this new composition.</label>
+      <button id="apply-plan" type="button" disabled>Create composition</button>
+      <pre id="result" role="status"></pre>
+      <p class="note">This Adobe UXP integration is a preview. It adds a new composition and never removes existing items. Save the AE project manually after review.</p>
+    </main>
+    <script src="main.js"></script>
+  </body>
+</html>
