@@ -1,6 +1,6 @@
 {
-  "name": "hoet",
-  "version": "0.1.0",
+  "name": "hoet-lets-edit",
+  "version": "0.1.1",
   "description": "HOET's approval-led Premiere Pro 2027 editing workflow.",
   "author": { "name": "House of EdTech" }
 }

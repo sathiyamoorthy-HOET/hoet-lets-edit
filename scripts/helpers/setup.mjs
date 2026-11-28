@@ -19,7 +19,7 @@ export function config() {
 
 export function libraryPath() {
   const value = config().mediaVault;
-  if (!value) throw new Error('Set the MediaVault library path with /hoet:hoet-setup.');
+  if (!value) throw new Error('Set the MediaVault library path with /hoet-lets-edit:hoet-setup.');
   return mediaVaultDirectory(value);
 }
 

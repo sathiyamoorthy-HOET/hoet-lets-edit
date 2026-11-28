@@ -11,13 +11,13 @@ claude plugin validate --strict .
 claude --plugin-dir . --settings ./settings/permissions.json
 ```
 
-Run `/hoet:hoet-setup` and then `/hoet:lets-edit`. Run `/hoet:add-term` to add a spelling variant. Claude Code namespaces installed plugin commands. Keep the permissions file active for editor sessions. The plugin also runs a no-delete hook for common shell and deletion-tool calls.
+Run `/hoet-lets-edit:hoet-setup` and then `/hoet-lets-edit:lets-edit`. Run `/hoet-lets-edit:add-term` to add a spelling variant. Claude Code namespaces installed plugin commands. Keep the permissions file active for editor sessions. The plugin also runs a no-delete hook for common shell and deletion-tool calls.
 
 The editor confirms Premiere settings and provides the mounted MediaVault path and selected Google Fonts. The workflow gathers the edit brief and records approval of the palette, followed by the super, native caption and motion-graphics samples. Setup saves machine-specific preferences to `~/.hoet/config.json`. The project run and approval records stay inside the chosen project.
 
 ## Step 3 review
 
-`/hoet:lets-edit` resumes a saved run in the chosen folder. To reopen a specific run, include `--run ID`. Use `--new` to start a separate revision. Once the mandatory approvals are saved, the command prepares a Premiere handoff with a safe-zone guide and, when a timed transcript is available, an SRT and the approved caption track style. Reopening a prepared run returns the same handoff, then follows the matching video-type recipe.
+`/hoet-lets-edit:lets-edit` resumes a saved run in the chosen folder. To reopen a specific run, include `--run ID`. Use `--new` to start a separate revision. Once the mandatory approvals are saved, the command prepares a Premiere handoff with a safe-zone guide and, when a timed transcript is available, an SRT and the approved caption track style. Reopening a prepared run returns the same handoff, then follows the matching video-type recipe.
 
 ## Step 4 captions and safe zones
 
@@ -38,7 +38,7 @@ The plugin and marketplace manifest are ready for the private repository. Comple
 
 1. Create the private GitHub repository and push this folder, preserving `.claude-plugin/marketplace.json` at its repository location.
 2. Add a read-only deploy key to the repository and configure it on each editor machine. Editors do not need GitHub accounts.
-3. Have editors add the marketplace with `/plugin marketplace add <repo>` and install with `/plugin install hoet@hoet-editors`.
+3. Have editors add the marketplace with `/plugin marketplace add <repo>` and install with `/plugin install hoet-lets-edit@hoet-editors`.
 4. Enable marketplace auto-updates in Claude Code's Marketplaces tab. Third-party marketplace auto-update starts disabled.
 5. Pilot with 3–4 editors on Premiere Pro 2027, resolve their setup issues, then roll out to the team.
 

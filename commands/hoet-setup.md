@@ -3,7 +3,7 @@ description: Check Git, fonts, the MediaVault path and Premiere Pro 2027 setting
 disable-model-invocation: true
 ---
 
-Use the existing setup result when called from /hoet:lets-edit. For a standalone invocation, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/helpers/hoet.mjs" setup-check` once. Node.js 22 or newer is required. Relay the Git check and its platform-specific fix if Git is unavailable. On macOS, prompt the editor to run `xcode-select --install`.
+Use the existing setup result when called from /hoet-lets-edit:lets-edit. For a standalone invocation, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/helpers/hoet.mjs" setup-check` once. Node.js 22 or newer is required. Relay the Git check and its platform-specific fix if Git is unavailable. On macOS, prompt the editor to run `xcode-select --install`.
 
 Ask for the missing fields in one reply. Use the suggested MediaVault path as an example, then save the editor's actual path. Ask for one or more Google Fonts used by the editor. Have them check Premiere Pro 2027 in About, enable Automatic transcription on import, and enable the South Asian and Middle Eastern text engine in Preferences → Type for Indic rendering. For each project, check its Ingest Settings and turn Copy media on ingest off. Only record settings the editor confirms. The Node helper checks the font inventory; confirm Google Fonts membership using the official catalogue at https://fonts.google.com/. Advise the editor to install any missing families and restart Premiere if needed.
 
