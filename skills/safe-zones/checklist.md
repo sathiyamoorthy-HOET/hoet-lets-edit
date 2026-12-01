@@ -4,7 +4,7 @@ Create JSON with `width`, `height`, actual `durationMs`, `complete` and `element
 
 Choose `endScreenSeconds` between 5 and 20 for YouTube sequences of at least 25 s. The helper reserves 5 s when unspecified. Use `endScreen: true` for a graphic intended only for that interval.
 
-The Meta/HOET ad profile uses 14% top, 35% bottom and 6% sides. Set `disclaimer: true` in the intake for the 40% ad bottom margin. For other 9:16 work, the site baseline applies unless `placement` is `meta` or the project is a Short/Reel. Set `placement: "hoet-site"` for a site-only Short/Reel. The YouTube 16:9 profile uses a conservative rectangle inside the Google horizontal overlay. Ratios and placements without a specific HOET profile use a 10% title margin per edge.
+Every 9:16 video fits both Meta Reels and YouTube Shorts: the helper takes the stricter side of each (6% left, 15% top, 17.8% right, 35% bottom; ads keep 40% at the bottom for the editor's hand-added disclaimer). 16:9 uses a conservative rectangle inside the Google horizontal overlay. 1:1 and 4:5 use a 10% title margin per edge.
 
 The check covers the supplied timeline inventory. Measure actual visible bounds in Premiere, including outline, translation, and the full motion of each element.
 

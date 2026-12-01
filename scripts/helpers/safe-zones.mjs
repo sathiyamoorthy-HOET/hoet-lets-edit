@@ -15,20 +15,17 @@ export function safeZone(intake, options = {}) {
     throw new Error('Frame dimensions must match the approved aspect ratio and fit within 20 megapixels.');
   }
   const ad = intake.type.startsWith('ad-');
-  const meta = ad || (intake.ratio === '9:16' &&
-    (intake.type === 'short-reel' || intake.placement === 'meta') && intake.placement !== 'hoet-site');
-  const youtube = intake.type === 'long-form' && intake.ratio === '16:9';
   let name = 'HOET title-safe fallback (10%)';
   let margins = [0.1, 0.1, 0.1, 0.1];
-  if (meta) {
-    name = 'Meta Reels / HOET ads';
-    margins = [0.06, 0.14, 0.06, ad && intake.disclaimer ? 0.4 : 0.35];
-  } else if (youtube) {
+  if (intake.ratio === '9:16') {
+    // Every vertical video must fit both Meta Reels and YouTube Shorts: take the stricter side of each.
+    // Meta Reels: 6% sides, 14% top, 35% bottom. Shorts: 48/1080 left, 288/1920 top, 192/1080 right, 672/1920 bottom.
+    // Ads keep 40% at the bottom so the editor can add the disclaimer by hand.
+    name = ad ? 'Meta Reels + YouTube Shorts (ads, disclaimer room)' : 'Meta Reels + YouTube Shorts';
+    margins = [0.06, 288 / 1920, 192 / 1080, ad ? 0.4 : 672 / 1920];
+  } else if (intake.ratio === '16:9') {
     name = 'Google horizontal overlay, conservative rectangle';
     margins = [38 / 1920, 183 / 1080, 162 / 1920, 387 / 1080];
-  } else if (intake.ratio === '9:16') {
-    name = 'HOET site vertical baseline';
-    margins = [60 / 1080, 60 / 1920, 135 / 1080, 450 / 1920];
   }
   const [left, top, right, bottom] = margins;
   return {

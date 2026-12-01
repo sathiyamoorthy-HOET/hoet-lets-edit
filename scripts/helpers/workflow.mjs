@@ -9,12 +9,9 @@ const types = new Set(['ad-new', 'ad-re-edit', 'ad-motion-graphic', 'ad-hook-cha
 const languages = new Set(['English', 'Hindi', 'Telugu', 'Kannada', 'Malayalam', 'Tamil', 'Hinglish', 'Tanglish', 'Kanglish', 'Tenglish']);
 const mixed = new Set(['English', 'Hinglish', 'Tanglish', 'Kanglish', 'Tenglish']);
 const ratios = new Set(['9:16', '16:9', '1:1', '4:5']);
+const platforms = new Set(['premiere-pro', 'after-effects', 'final-cut-pro', 'davinci-resolve']);
 const styles = ['super', 'caption', 'motionGraphics'];
 const runId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
-
-function confirmed(value, label) {
-  if (value !== true) throw new Error('Confirm ' + label + ' before continuing.');
-}
 
 function options(value, allowed, label) {
   if (!allowed.has(value)) throw new Error('Choose a supported ' + label + ': ' + [...allowed].join(', '));
@@ -60,11 +57,19 @@ export function beginWorkflow(project, intakeFile, fresh = false) {
   const intake = readJson(existingFile(project, intakeFile));
   options(intake.type, types, 'video type');
   options(intake.ratio, ratios, 'aspect ratio');
+  intake.platform ??= 'premiere-pro';
+  options(intake.platform, platforms, 'editing platform');
   options(intake.language, languages, 'language');
+  // Not asked any more (editor decision, 1 Dec 2026): English (Roman) fonts only, one editor per
+  // project, brand guidelines not ready yet, colours from the clip, CTA and disclaimer added manually,
+  // no target duration (durationSeconds = measured clip length), caption case/highlight/emoji are house defaults.
+  intake.script ??= 'Roman';
+  intake.brand ??= 'none';
+  intake.cta ??= 'none - editor adds manually';
+  intake.colours ??= 'from-clip';
+  intake.captions = { case: 'as-spoken', highlight: 'auto', emoji: 'none - use icons', ...intake.captions };
   options(intake.script, mixed.has(intake.language) ? new Set(['Roman']) : new Set(['Native', 'Roman']), 'script');
   options(intake.footage, new Set(['already-trimmed', 'trimmed-and-reviewed']), 'footage status');
-  confirmed(intake.ingestCopyOff, 'Copy media on ingest is off');
-  confirmed(intake.soleEditor, 'only one editor is working on the project');
   for (const field of ['brand', 'cta', 'colours']) textValue(intake[field], field);
   if (!Number.isFinite(intake.durationSeconds) || intake.durationSeconds <= 0) throw new Error('Enter the duration in seconds.');
   for (const field of ['sources', 'fonts']) {

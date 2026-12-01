@@ -2,19 +2,32 @@ import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { existingFile, newFile, outputFile, readJson, textValue } from './files.mjs';
 import { addTerm, correctText } from './glossary.mjs';
-import { checkFonts, inspectSetup, libraryPath, saveSetup } from './setup.mjs';
+import { checkFonts, installFonts, inspectSetup, libraryPath, saveSetup } from './setup.mjs';
 import { approve, approvedRun, beginWorkflow, projectPath, resume, status } from './workflow.mjs';
-import { captionFile, parseSrt, transcribe } from './captions.mjs';
+import { captionFile, parseSrt, probeClip, timedEntries, transcribe } from './captions.mjs';
+import { planMarkdown, planScenes } from './scene-plan.mjs';
 import { checkSafeZones, writeGuide } from './safe-zones.mjs';
 import { prepareEdit } from './prepare-edit.mjs';
 import { createAdobePlan } from './adobe-plan.mjs';
-import { checkAdobeCompatibility } from './adobe-compatibility.mjs';
+import { writeSamples } from './samples.mjs';
 import { finishStock, moveAi, pickLibrary, receiveStock, savePrompt } from './media-vault.mjs';
 
 const commands = new Map([
   ['setup-check', [[], () => inspectSetup()]],
-  ['setup-save', [['library', 'font*', 'whisper-model', 'adobe-panels', 'premiere-2027?', 'auto-transcribe?', 'south-asian-text?'], saveSetup]],
+  ['probe-clip', [['input'], values => probeClip(required(values, 'input'))]],
+  ['setup-save', [['library', 'font*', 'whisper-model', 'premiere-2027?', 'auto-transcribe?', 'south-asian-text?'], saveSetup]],
   ['check-fonts', [['font*'], values => checkFonts(values.font ?? [])]],
+  ['install-fonts', [['font*'], values => installFonts(values.font ?? [])]],
+  ['style-samples', [['project', 'kind', 'text', 'key', 'items', 'clip', 'ratio', 'refresh-fonts?', 'heading*', 'body*'], values => writeSamples(projectPath(values.project), values)]],
+  ['scene-plan', [['project', 'input', 'fps', 'out'], values => {
+    // Scenes sized to the voice-over, with beat, camera move, layer setup and 3D type (skills/scene-direction).
+    const project = projectPath(values.project);
+    const file = existingFile(project, required(values, 'input'));
+    const raw = fs.readFileSync(file, 'utf8');
+    const { entries, precise } = /\.srt$/iu.test(file) ? { entries: parseSrt(raw), precise: false } : timedEntries(JSON.parse(raw));
+    const plan = planScenes(entries, precise, Number(values.fps ?? 30));
+    return values.out ? { ...plan, file: newFile(outputFile(project, values.out), planMarkdown(plan)) } : plan;
+  }]],
   ['begin', [['project', 'intake', 'new?'], values => beginWorkflow(projectPath(values.project), required(values, 'intake'), values.new)]],
   ['resume', [['project', 'run'], values => resume(projectPath(values.project), values.run)]],
   ['status', [['project', 'run'], values => status(projectPath(values.project), values.run)]],
@@ -22,7 +35,6 @@ const commands = new Map([
     approve(projectPath(values.project), values.run, values.stage, required(values, 'proposal'), values.reply)]],
   ['prepare-edit', [['project', 'run', 'input', 'offset-ms', 'no-dialogue?'], withRun(prepareEdit)]],
   ['adobe-plan', [['project', 'run', 'input', 'out'], withRun(createAdobePlan)]],
-  ['adobe-compat-check', [[], () => checkAdobeCompatibility()]],
   ['glossary-fix', [['project', 'input', 'out'], values => {
     const project = projectPath(values.project);
     const input = existingFile(project, required(values, 'input'));

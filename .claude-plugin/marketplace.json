@@ -4,7 +4,7 @@
   "metadata": { "description": "Private editing tools for House of EdTech." },
   "plugins": [
     {
-      "name": "hoet-lets-edit",
+      "name": "hoet",
       "source": "./",
       "description": "HOET's approval-led Premiere Pro 2027 editing workflow."
     }

@@ -19,7 +19,7 @@ export function config() {
 
 export function libraryPath() {
   const value = config().mediaVault;
-  if (!value) throw new Error('Set the MediaVault library path with /hoet-lets-edit:hoet-setup.');
+  if (!value) throw new Error('Set the MediaVault library path with /hoet:setup.');
   return mediaVaultDirectory(value);
 }
 
@@ -50,7 +50,7 @@ function probeGit() {
   const version = result.stdout?.trim();
   return /^git version /u.test(version ?? '') && result.status === 0
     ? { ok: true, version }
-    : { ok: false, action: darwin ? 'Run xcode-select --install in Terminal, then verify that git --version works.' : 'Install or repair Git for Windows and restart Claude Code.' };
+    : { ok: false, optional: true, note: 'Only needed to install or update the plugin from the GitHub marketplace; local-folder installs work without it.', action: darwin ? 'Run xcode-select --install in Terminal, then verify that git --version works.' : 'Install or repair Git for Windows and restart Claude Code.' };
 }
 
 function probeProgram(program, args) {
@@ -85,6 +85,46 @@ export function checkFonts(families) {
   return { checked: !error, missing: error ? [] : families.filter(name => !available.has(key(name))), ...(error && { warning: error }) };
 }
 
+// Installs missing families from the official Google Fonts repo (github.com/google/fonts) into the user font folder.
+// A family not found there is not a Google Font and is reported, never installed.
+export async function installFonts(families) {
+  const { missing, checked, warning } = checkFonts(families);
+  if (!checked) return { installed: [], notGoogleFonts: [], failed: [], warning };
+  const target = darwin ? path.join(os.homedir(), 'Library', 'Fonts')
+    : windows ? path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'Windows', 'Fonts') : null;
+  if (!target) return { installed: [], notGoogleFonts: [], failed: missing, warning: 'Font install supports macOS and Windows.' };
+  fs.mkdirSync(target, { recursive: true });
+  const result = { installed: [], notGoogleFonts: [], failed: [] };
+  for (const family of missing) {
+    try {
+      const slug = family.toLowerCase().replace(/[^a-z0-9]/gu, '');
+      let files;
+      for (const licence of ['ofl', 'apache', 'ufl']) {
+        const response = await fetch(`https://api.github.com/repos/google/fonts/contents/${licence}/${slug}`, { headers: { 'User-Agent': 'hoet-setup' } });
+        if (response.ok) { files = await response.json(); break; }
+        if (response.status !== 404) throw new Error('GitHub returned ' + response.status);
+      }
+      if (!files) { result.notGoogleFonts.push(family); continue; }
+      const fonts = files.filter(file => file.type === 'file' && /\.(ttf|otf)$/iu.test(file.name));
+      if (!fonts.length) throw new Error('no font files in the Google Fonts entry');
+      for (const font of fonts) {
+        const response = await fetch(font.download_url);
+        if (!response.ok) throw new Error(`download of ${font.name} returned ${response.status}`);
+        const name = path.basename(font.name);
+        fs.writeFileSync(path.join(target, name), Buffer.from(await response.arrayBuffer()));
+        // Per-user Windows fonts only load once registered under HKCU.
+        if (windows) run('reg.exe', ['add', String.raw`HKCU\Software\Microsoft\Windows NT\CurrentVersion\Fonts`,
+          '/v', name.replace(/\.\w+$/u, '') + ' (TrueType)', '/t', 'REG_SZ', '/d', path.join(target, name), '/f']);
+      }
+      result.installed.push(family);
+    } catch (error) {
+      result.failed.push({ family, error: error.message });
+    }
+  }
+  if (result.installed.length) result.note = 'Restart your editing app (and After Effects or Photoshop if open) so it picks up the new fonts.';
+  return result;
+}
+
 export function inspectSetup() {
   const saved = config();
   const warnings = [];
@@ -114,7 +154,6 @@ export function inspectSetup() {
           : { available: false, path: saved.whisperModel, action: 'Choose a readable local ggml model file or use an existing transcript.' })
         : { available: false, action: 'Optional: save a local ggml model path if this editor needs to transcribe audio.' },
     },
-    adobePanels: saved.adobePanels ?? 'not-confirmed',
     fonts: saved.fonts?.length ? checkFonts(saved.fonts) : null,
     premiere: {
       confirmed2027: saved.premiere?.confirmed2027 === true,
@@ -126,18 +165,12 @@ export function inspectSetup() {
   };
 }
 
-export function saveSetup(values) {
+export async function saveSetup(values) {
   const saved = config();
   if (values.library) saved.mediaVault = mediaVaultDirectory(values.library);
+  const fontInstall = values.font?.length ? await installFonts(values.font) : undefined;
   if (values.font?.length) saved.fonts = values.font;
   if (values['whisper-model']) saved.whisperModel = whisperModelPath(values['whisper-model']);
-  if (values['adobe-panels']) {
-    const status = values['adobe-panels'];
-    if (!['both', 'premiere', 'after-effects', 'none', 'unknown'].includes(status)) {
-      throw new Error('--adobe-panels must be both, premiere, after-effects, none, or unknown.');
-    }
-    saved.adobePanels = status;
-  }
   const premiere = saved.premiere ?? {};
   if (values['premiere-2027']) premiere.confirmed2027 = true;
   for (const setting of premiereSettings) {
@@ -149,5 +182,5 @@ export function saveSetup(values) {
   saved.os = process.platform;
   childDirectory(os.homedir(), '.hoet');
   replaceText(configPath(), JSON.stringify(saved, null, 2) + '\n');
-  return inspectSetup();
+  return { ...inspectSetup(), ...(fontInstall && { fontInstall }) };
 }

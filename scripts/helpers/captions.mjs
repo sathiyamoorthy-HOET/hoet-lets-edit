@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { childDirectory, existingFile, newFile, newOrSameFile, outputFile, readJson } from './files.mjs';
@@ -33,7 +34,7 @@ export function parseSrt(input) {
   });
 }
 
-function timedEntries(input) {
+export function timedEntries(input) {
   if (Array.isArray(input.words)) return { entries: input.words, precise: true };
   if (Array.isArray(input.transcription)) {
     return {
@@ -234,4 +235,32 @@ export function transcribe(project, workflow, input, model) {
     throw new Error('Whisper produced no timed speech. Check the dialogue source. Files kept in ' + dir);
   }
   return { transcript, audio, timingReview: 'Whisper word timestamps are estimated. Use a timing review in Premiere.' };
+}
+
+// Read-only look at a clip the editor dropped in chat, used to pre-select intake answers.
+// ponytail: samples only the first 30 s of speech; brand/CTA spoken later will be missed.
+export function probeClip(input) {
+  const media = fs.realpathSync(input);
+  if (!fs.statSync(media).isFile()) throw new Error('Clip path must be a file.');
+  const probe = run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries',
+    'stream=width,height,avg_frame_rate:stream_side_data=rotation:format=duration', '-of', 'json', media]);
+  if (probe.status !== 0) throw new Error('ffprobe could not read the clip.');
+  const info = JSON.parse(probe.stdout);
+  const stream = info.streams?.[0] ?? {};
+  const turned = Math.abs(stream.side_data_list?.find(item => 'rotation' in item)?.rotation ?? 0) % 180 === 90;
+  const [width, height] = turned ? [stream.height, stream.width] : [stream.width, stream.height];
+  const ratios = { '9:16': 9 / 16, '16:9': 16 / 9, '1:1': 1, '4:5': 4 / 5 };
+  const ratio = width && height
+    ? Object.entries(ratios).reduce((best, entry) => Math.abs(entry[1] - width / height) < Math.abs(best[1] - width / height) ? entry : best)[0]
+    : null;
+  const [num, den] = (stream.avg_frame_rate ?? '0/1').split('/').map(Number);
+  const result = { file: media, durationSeconds: Math.round(Number(info.format?.duration ?? 0) * 10) / 10, width, height, ratio, fps: den ? Math.round(num / den * 100) / 100 : null };
+  let model;
+  try { model = whisperModelPath(); } catch { return { ...result, speech: null, note: 'No Whisper model saved; infer language from the editor.' }; }
+  const audio = path.join(os.tmpdir(), 'hoet-probe-' + randomUUID() + '.wav');
+  const extract = run('ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'error', '-n', '-t', '30', '-i', media, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', audio], { timeout: 120000 });
+  if (extract.status !== 0) return { ...result, speech: null, note: 'No readable audio track.' };
+  const whisper = run('whisper-cli', ['-m', model, '-f', audio, '-l', 'auto', '-nt'], { timeout: 300000, maxBuffer: 4 * 1024 * 1024 });
+  const language = (whisper.stderr ?? '').match(/auto-detected language: (\w+)/u)?.[1] ?? null;
+  return { ...result, speech: { detectedLanguage: language, sample: (whisper.stdout ?? '').replace(/\s+/gu, ' ').trim() } };
 }
