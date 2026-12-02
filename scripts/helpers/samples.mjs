@@ -607,7 +607,7 @@ const STYLE_LISTS = {
   motion: () => [...backgrounds.map((b, i) => code('BG', i + 1) + ' ' + b.name),
     ...showcase('').map((m, i) => code('SH', i + 1) + ' ' + m.name),
     ...[['LI', lists('')], ['ST', stacks()]].flatMap(([prefix, list]) => list.map((m, i) => code(prefix, i + 1) + ' ' + m.name)),
-    ...palettes.map(([id, name]) => 'PAL-' + id + ' ' + name)],
+    ...palettes.map(([id, name, ...colours]) => 'PAL-' + id + ' ' + name + ' ' + colours.join(','))],
 };
 STYLE_LISTS.icons = () => iconStyles.map((s, i) => code('ICO', i + 1) + ' ' + s.name);
 STYLE_LISTS.graphics = () => graphicStyles.map((s, i) => code('GFX', i + 1) + ' ' + s.name);

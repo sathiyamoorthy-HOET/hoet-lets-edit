@@ -13,7 +13,7 @@ claude --plugin-dir . --settings ./settings/permissions.json
 
 Run `/hoet:setup` and then `/hoet:edit`. Run `/hoet:term` to add a spelling variant. Claude Code namespaces plugin commands by plugin name. Keep the permissions file active for editor sessions. The plugin also runs a no-delete hook for common shell and deletion-tool calls.
 
-The editor confirms Premiere settings and provides the mounted MediaVault path and selected Google Fonts. Setup also reports whether optional FFmpeg, whisper-cli and a local Whisper model are available. This lets the workflow identify missing tools before a recipe depends on them. A reviewed transcript/SRT can be used without local Whisper. Setup saves machine-specific preferences to `~/.hoet/config.json`. The project run and approval records stay inside the chosen project.
+The editor confirms Premiere settings and provides the mounted MediaVault path and selected Google Fonts. Setup also checks FFmpeg and whisper-cli, which transcribe the footage locally (free, offline); the Whisper model downloads itself on first use. Setup saves machine-specific preferences to `~/.hoet/config.json`. The project run and approval records stay inside the chosen project.
 
 The [prerequisite inventory](skills/setup/prerequisites.md) separates automatic local checks from editor-confirmed and session-dependent integrations. Missing optional tools are surfaced with a fallback before they are needed.
 
@@ -27,14 +27,14 @@ The [optional production capabilities map](skills/production-extensions.md) rout
 
 ## Step 4 captions and safe zones
 
-- The [caption handoff](skills/captions/premiere.md) covers timed SRT, local Whisper, and import into a native Premiere caption track. The helper returns the approved look and script-specific style name for the editor to save in Premiere.
+- The [caption handoff](skills/captions/premiere.md) covers local Whisper transcription and import into a native Premiere caption track. The helper returns the approved look and script-specific style name for the editor to save in Premiere.
 - The [safe-zone checklist](skills/safe-zones/checklist.md) covers transparent PNG overlays, geometry checks, and checking the observed cue inventory against the imported SRT. Enter the actual visible bounds measured in Premiere. Placements with no specified HOET margin use a 10% title-safe fallback.
 
 The plugin includes shared skills for native captions, supers, motion graphics, MediaVault, stock and AI, and safe zones. It includes a type-specific recipe for ads, Shorts/Reels, long-form, podcasts, testimonials, teasers, and other work. Approved Premiere MOGRTs are inserted through the Premiere Pro MCP bridge, and editable After Effects title compositions are created through the After Effects MCP bridge, both from project-local approved plans. Every Adobe project change needs the editor's explicit confirmation; editors review and save projects manually.
 
 ## Adobe integrations
 
-There are no HOET Adobe panels. Premiere Pro is driven through the Premiere Pro MCP bridge (`premiere-pro` server). After Effects is driven through the Higgsfield bridge's `ae_*` tools; the editor opens the Higgsfield panel in After Effects and presses Connect. Both apply only the approved plan from the `adobe-plan` helper, after the editor confirms. Production MOGRTs stay in MediaVault Templates.
+There are no HOET Adobe panels. Premiere Pro is driven through the Premiere Pro MCP bridge (`premiere-pro` server). After Effects is driven directly with ExtendScript through the `ae-run` helper (AppleScript on macOS, `AfterFX.exe -r` on Windows); no panel or connection step, only the Allow Scripts to Write Files and Access Network setting. Both apply only the approved plan from the `adobe-plan` helper, after the editor confirms. Production MOGRTs stay in MediaVault Templates.
 
 ## Step 5 MediaVault
 

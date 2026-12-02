@@ -12,6 +12,7 @@ import { createAdobePlan } from './adobe-plan.mjs';
 import { writeSamples } from './samples.mjs';
 import { finishStock, moveAi, pickLibrary, receiveStock, savePrompt } from './media-vault.mjs';
 import { renderHook, templates as hookTemplates } from './hook-templates.mjs';
+import { runInAfterEffects } from './ae.mjs';
 
 const commands = new Map([
   ['setup-check', [[], () => inspectSetup()]],
@@ -72,6 +73,7 @@ const commands = new Map([
     finishStock(libraryPath(), workflow, required(values, 'receipt')))]],
   ['ai-move', [['project', 'run', 'input', 'kind'], withRun((project, workflow, values) =>
     moveAi(project, libraryPath(), workflow, required(values, 'input'), required(values, 'kind')))]],
+  ['ae-run', [['script', 'timeout'], values => runInAfterEffects(required(values, 'script'), Number(values.timeout ?? 600))]],
   ['hook-list', [[], () => hookTemplates]],
   ['hook-render', [['project', 'run', 'template', 'input', 'ratio', 'still'], withRun((project, workflow, values) =>
     renderHook(project, workflow, { ...values, template: required(values, 'template') }))]],

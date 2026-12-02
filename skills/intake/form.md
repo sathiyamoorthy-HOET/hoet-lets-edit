@@ -26,32 +26,25 @@ Don't ask these; `begin` fills them in:
 | Platform | Which app will you edit in? | Premiere Pro (Recommended) · After Effects · Final Cut Pro · Not sure – use suggestion. Use Other for DaVinci Resolve. |
 | Video type | What are you making? | Ad · Short or Reel · Long-form video · Not sure – use suggestion. Podcast, testimonial and teaser go through Other. |
 | Ratio | Which aspect ratio? | Detected ratio plus the two likeliest of 9:16 / 16:9 / 1:1 / 4:5 · Not sure – use suggestion |
-| References | Any style references to send? (multiSelect) | Caption · Super · Motion graphics · B-roll. Selecting nothing skips them all. |
 
 Pre-select the platform from the clip's folder when it holds a `.prproj`, `.fcpbundle`/`.fcpxml`, `.aep` or `.drp`, and mark it (From clip).
 
-**References:** for each one chosen, ask in one plain message for the screenshot, video, template or link, and end the turn. Read one frame per visual reference. Use what you see to pre-select the matching options in Rounds 2 and 3 (mark them `(From reference)`), so the editor only has to approve.
+Don't ask for style references: the editor picks every style on the HTML style-sample page. If they share a reference in chat anyway, use it to pre-select options (From reference).
 
-## Round 2: Speech and fonts
+## Round 2: Speech
 
-Fonts are named **Primary** (main usage: most caption and body text; CLI `--body`) and **Highlight** (highlighted key words, titles, numbers; CLI `--heading`). First pick 5 highlight fonts and 5 primary fonts from Google Fonts. Montserrat is always H1 (house font); the body fonts pair with it, all Latin, suited to the video's content and mood (from the speech sample, video type and any reference). Put the best match first in each group. Run:
-
-`style-samples --project PATH --kind fonts --text "LINE" --heading F1 … --heading F5 --body F1 … --body F5`
-
-`LINE` is a real line from the speech sample, at most 20 characters. The helper opens the sample page in the browser; say “I've opened the font samples.” Then ask:
+No separate font page: fonts are picked on the one style-sample page in Round 3 (font pickers at the top). Ask:
 
 | Header | Question | Options |
 | --- | --- | --- |
 | Language | What language is spoken? | Detected language (From clip), then its two closest neighbours, e.g. Tanglish / Tamil / English · Not sure – use suggestion |
 | Retakes | Should I remove repeated lines and retakes? | Yes – find and cut them · No – footage is already clean · Not sure – use suggestion. Suggest Yes when the speech sample repeats a line. |
-| Highlight font | Which highlight font for key words and titles (H1–H5 on the sample page)? | H1–H4 as `H1 · Font name` · Not sure – use suggestion. Description: “Type H5 in Other to pick the fifth.” |
-| Primary font | Which primary font for most text (P1–P5)? | P1–P4 as `P1 · Font name` · Not sure – use suggestion. Description: “Type P5 in Other to pick the fifth.” |
 
 Language is the spoken language; it sets transcription and caption spelling, not the font.
 
 ## Round 3: Captions, supers and motion graphics
 
-One animated sample page with all sections (captions, supers, icon style, graphics style, button style, backgrounds, motion graphics), using the chosen primary font (most text) and highlight font (key words, titles). Pick one real line from the speech sample (up to 20 characters) and its key word, with the key word in the middle. Run it once, then say “I've opened the style samples.”
+One animated sample page with all sections (captions, supers, icon style, graphics style, button style, backgrounds, motion graphics), with fonts, colour theme and every style picked on this one page. Open it with Montserrat as the highlight font and a body font suited to the speech sample; the editor changes both with the font pickers, and the `FONT-Primary+Highlight` code in the picks line sets `fonts`. Pick one real line from the speech sample (up to 20 characters) and its key word, with the key word in the middle. Run it once, then say “I've opened the style samples.”
 
 `style-samples --project PATH --kind all --clip MAIN_CLIP --ratio RATIO --heading HEADING_FONT --body BODY_FONT --text "LINE" --key "KEY" --items "A,B,C"`
 
@@ -71,7 +64,7 @@ The page has a heading-font and body-font picker at the top, each with a style p
 
 Every card has a code (CAP-01…22, SUP-01…55, ICO-01…11 (single choice), GFX-01…11 (single choice), BTN-01…11 (single choice), BG-01…22, SH-01…33, LI-01…11, ST-01…11, one palette PAL-A…V (22 themes in a scrolling row) or PAL-#hex,#hex,#hex (single choice; Mono grey PAL-G is the default), fonts FONT-Primary+Highlight, e.g. FONT-Poppins+Montserrat). Each preview has a tick box on its top-right corner; ticking (several per category allowed) builds the picks line, and the Copy picks button copies it, e.g. `HOET picks: CAP-04, CAP-07 · SUP-12 · FONT-Anton+Inter`. Several codes in one category mean the editor wants those options mixed in the video; ask which goes where only if it isn't obvious; the `styles` list printed by `style-samples` maps each code to its name. Each category shows full rows (at least 8 cards) with a Show all button. Tell the editor: “Tick the ones you like, press Copy picks and paste the line here.” Pasted codes answer those questions directly: record them and ask only what is still missing.
 
-Otherwise ask one `AskUserQuestion` call with three questions (options use the codes, e.g. `CAP-04 · Active word colour`):
+Don't replace the page with questions. Only if the editor says they can't open the page, ask one `AskUserQuestion` call with three questions (options use the codes, e.g. `CAP-04 · Active word colour`):
 
 | Header | Question | Options |
 | --- | --- | --- |
@@ -94,5 +87,4 @@ Save the answers to a new project-local JSON file, then pass it to `begin`. Fiel
 - `picks` records the editor's pasted codes, each mapped to its name with the `styles` list from `style-samples`:
   `{ "captions": ["CAP-04"], "supers": ["SUP-12"], "icon": "ICO-05", "graphics": "GFX-03", "button": "BTN-02", "backgrounds": ["BG-13"], "showcase": ["SH-01"], "lists": ["LI-11"], "stacks": ["ST-04"], "palette": "PAL-G" or ["#hex", "#hex", "#hex"], "fonts": { "primary": "Poppins", "highlight": "Montserrat" }, "items": ["LinkedIn", "Naukri"] }`.
   Icon, graphics, button and palette are single choices; the others may list several (mix them in the video). `items` are the things the script mentions, used for flip cards, lists and stacked cards.
-- `references` can contain `caption`, `super`, `motionGraphics` and `broll` as strings. Omit skipped references.
 - Optional: `brand` (only when clearly named in the clip).

@@ -23,7 +23,22 @@ export function libraryPath() {
   return mediaVaultDirectory(value);
 }
 
-export function whisperModelPath(value = config().whisperModel) {
+// Whisper is the only transcript route (editor request, 2 Dec 2026): with no saved model, fetch the free
+// multilingual ggml "small" model once into ~/.hoet/models.
+// ponytail: small is weak on Tamil/Telugu/Kannada/Malayalam; save a medium model with setup-save --whisper-model if needed.
+const defaultModelUrl = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin';
+function defaultWhisperModel() {
+  const file = path.join(os.homedir(), '.hoet', 'models', 'ggml-small.bin');
+  if (fs.existsSync(file)) return file;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const partial = file + '.part';
+  const result = run('curl', ['-fL', '--retry', '3', '-o', partial, defaultModelUrl], { stdio: 'inherit', timeout: 60 * 60 * 1000 });
+  if (result.error || result.status !== 0) throw new Error('Whisper model download failed. Check the internet connection and retry, or save a local model with setup-save --whisper-model.');
+  fs.renameSync(partial, file);
+  return file;
+}
+
+export function whisperModelPath(value = config().whisperModel ?? defaultWhisperModel()) {
   if (typeof value !== 'string' || !path.isAbsolute(value)) {
     throw new Error('Specify the absolute local Whisper model path with --model or save it with setup-save --whisper-model.');
   }
@@ -152,7 +167,7 @@ export function inspectSetup() {
         ? (fs.existsSync(saved.whisperModel) && fs.statSync(saved.whisperModel).isFile()
           ? { available: true, path: saved.whisperModel }
           : { available: false, path: saved.whisperModel, action: 'Choose a readable local ggml model file or use an existing transcript.' })
-        : { available: false, action: 'Optional: save a local ggml model path if this editor needs to transcribe audio.' },
+        : { available: true, path: null, note: 'Default ggml-small model downloads to ~/.hoet/models on first transcription.' },
     },
     fonts: saved.fonts?.length ? checkFonts(saved.fonts) : null,
     premiere: {
