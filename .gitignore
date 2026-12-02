@@ -3,3 +3,6 @@
 
 # Local backups made while editing; kept on disk, not shipped.
 *.backup-*
+
+# Hook template renders/installs happen in ~/.hoet/hook-templates, never here.
+skills/hook-templates/remotion/node_modules/

@@ -11,13 +11,13 @@ claude plugin validate --strict .
 claude --plugin-dir . --settings ./settings/permissions.json
 ```
 
-Run `/hoet:setup` and then `/hoet:edit`. Run `/hoet:term` to add a spelling variant. Short aliases are also provided under `/hoet:hoet-setup`, `/hoet:lets-edit`, and `/hoet:add-term`. Claude Code namespaces plugin commands by plugin name. Keep the permissions file active for editor sessions. The plugin also runs a no-delete hook for common shell and deletion-tool calls.
+Run `/hoet:setup` and then `/hoet:edit`. Run `/hoet:term` to add a spelling variant. Claude Code namespaces plugin commands by plugin name. Keep the permissions file active for editor sessions. The plugin also runs a no-delete hook for common shell and deletion-tool calls.
 
 The editor confirms Premiere settings and provides the mounted MediaVault path and selected Google Fonts. Setup also reports whether optional FFmpeg, whisper-cli and a local Whisper model are available. This lets the workflow identify missing tools before a recipe depends on them. A reviewed transcript/SRT can be used without local Whisper. Setup saves machine-specific preferences to `~/.hoet/config.json`. The project run and approval records stay inside the chosen project.
 
 The [prerequisite inventory](skills/setup/prerequisites.md) separates automatic local checks from editor-confirmed and session-dependent integrations. Missing optional tools are surfaced with a fallback before they are needed.
 
-Six motion skills are bundled (motion-design, motion-broll, kinetic-typography-reel, storyboard-creation, isom-motion, ae-editable-project); sources and licences are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The HOET [hook templates](skills/hook-templates/SKILL.md) render animated hooks, CTA end cards and promos with Remotion in the run's approved colours (`hook-render`). Six motion skills are bundled (motion-design, motion-broll, kinetic-typography-reel, storyboard-creation, isom-motion, ae-editable-project); sources and licences are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 The [optional production capabilities map](skills/production-extensions.md) routes requests for Manim, faceless Shorts, object separation, sound design, external Premiere MCP, and Resolve scripting without assuming those tools are installed or bundling third-party repositories.
 
@@ -56,4 +56,4 @@ The private GitHub repository, deploy key, and editor rollout require the owner'
 
 ## Recipe selection
 
-`/lets-edit` selects the recipe from the saved intake and reads only that recipe. All recipes use the shared approval gate and prepared handoff. The ad variants use `skills/recipes/ads.md`; Short/Reel, Long-form, Podcast, Testimonial, Teaser, and Other use their matching files in `skills/recipes/`.
+`/hoet:edit` selects the recipe from the saved intake and reads only that recipe. All recipes use the shared approval gate and prepared handoff. The ad variants use `skills/recipes/ads.md`; Short/Reel, Long-form, Podcast, Testimonial, Teaser, and Other use their matching files in `skills/recipes/`.

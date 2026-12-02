@@ -84,14 +84,15 @@ For "no X / not X" beats: a big scale-punched red X slammed directly over the lo
 
 Always the real logo and the real app UI. Sources, in order:
 
-1. The brand's press kit / brand page (SVG or PNG) → `public/logos/<app>.svg`.
-2. Simple Icons (`npm i simple-icons`) for monochrome marks when the brand's own SVG isn't available.
-3. On macOS, the installed app's icon:
+1. HOET's bundled logos: `${CLAUDE_PLUGIN_ROOT}/assets/logos/<app>.png` (see [logos](../logos/SKILL.md)) → copy to `public/logos/`.
+2. The brand's press kit / brand page (SVG or PNG) → `public/logos/<app>.svg`.
+3. Simple Icons (`npm i simple-icons`) for monochrome marks when the brand's own SVG isn't available.
+4. On macOS, the installed app's icon:
    ```bash
    /usr/libexec/PlistBuddy -c "Print :CFBundleIconFile" "/Applications/<App>.app/Contents/Info.plist"
    sips -s format png "/Applications/<App>.app/Contents/Resources/<name>.icns" --out public/logos/<app>.png
    ```
-4. For UI shots, a real screenshot of the product (user-provided or captured), cropped — not a drawn mock.
+5. For UI shots, a real screenshot of the product (user-provided or captured), cropped — not a drawn mock.
 
 For a concept with no real logo (e.g. "keyframing"), design a custom icon at the same rounded-square "app icon" visual weight — and take the user's literal icon description ("a tilted rounded square," "a timeline with a playhead") rather than inventing your own metaphor for it.
 

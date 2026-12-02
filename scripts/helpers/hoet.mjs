@@ -11,6 +11,7 @@ import { prepareEdit } from './prepare-edit.mjs';
 import { createAdobePlan } from './adobe-plan.mjs';
 import { writeSamples } from './samples.mjs';
 import { finishStock, moveAi, pickLibrary, receiveStock, savePrompt } from './media-vault.mjs';
+import { renderHook, templates as hookTemplates } from './hook-templates.mjs';
 
 const commands = new Map([
   ['setup-check', [[], () => inspectSetup()]],
@@ -71,7 +72,10 @@ const commands = new Map([
     finishStock(libraryPath(), workflow, required(values, 'receipt')))]],
   ['ai-move', [['project', 'run', 'input', 'kind'], withRun((project, workflow, values) =>
     moveAi(project, libraryPath(), workflow, required(values, 'input'), required(values, 'kind')))]],
-  ['ai-prompt', [['project', 'run', 'clip', 'input'], withRun((project, workflow, values) =>
+  ['hook-list', [[], () => hookTemplates]],
+  ['hook-render', [['project', 'run', 'template', 'input', 'ratio', 'still'], withRun((project, workflow, values) =>
+    renderHook(project, workflow, { ...values, template: required(values, 'template') }))]],
+  ['ai-prompt',[['project', 'run', 'clip', 'input'], withRun((project, workflow, values) =>
     savePrompt(project, workflow, required(values, 'clip'), required(values, 'input')))]],
 ]);
 
