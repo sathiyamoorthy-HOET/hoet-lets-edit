@@ -13,6 +13,7 @@ import { writeSamples } from './samples.mjs';
 import { finishStock, moveAi, pickLibrary, receiveStock, savePrompt } from './media-vault.mjs';
 import { renderHook, templates as hookTemplates } from './hook-templates.mjs';
 import { runInAfterEffects } from './ae.mjs';
+import { buildCaptions, buildSupers } from './ae-supers.mjs';
 
 const commands = new Map([
   ['setup-check', [[], () => inspectSetup()]],
@@ -74,6 +75,8 @@ const commands = new Map([
   ['ai-move', [['project', 'run', 'input', 'kind'], withRun((project, workflow, values) =>
     moveAi(project, libraryPath(), workflow, required(values, 'input'), required(values, 'kind')))]],
   ['ae-run', [['script', 'timeout'], values => runInAfterEffects(required(values, 'script'), Number(values.timeout ?? 600))]],
+  ['ae-supers', [['project', 'run', 'input'], withRun((project, workflow, values) => buildSupers(project, workflow, required(values, 'input')))]],
+  ['ae-captions', [['project', 'run', 'input'], withRun((project, workflow, values) => buildCaptions(project, workflow, required(values, 'input')))]],
   ['hook-list', [[], () => hookTemplates]],
   ['hook-render', [['project', 'run', 'template', 'input', 'ratio', 'still'], withRun((project, workflow, values) =>
     renderHook(project, workflow, { ...values, template: required(values, 'template') }))]],
