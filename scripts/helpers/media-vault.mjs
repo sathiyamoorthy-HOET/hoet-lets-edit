@@ -46,7 +46,13 @@ async function json(file) {
 function usableVisual(editorTags, meta) {
   const tags = [...editorTags, ...(Array.isArray(meta.tags) ? meta.tags : [])].filter(tag => typeof tag === 'string').map(fold);
   if (tags.some(tag => /^(?:non[- ]indian|foreign faces?|foreign setting)/u.test(tag))) return 'excluded';
-  return editorTags.some(tag => typeof tag === 'string' && fold(tag) === 'indian footage verified') ? 'verified' : 'needs-provenance';
+  if (editorTags.some(tag => typeof tag === 'string' && fold(tag) === 'indian footage verified')) return 'verified';
+  // Editor request 3 Dec 2026: auto B-roll from MediaVault without hand-tagging. MediaVault's AI tags count when they
+  // say Indian (tags/people/setting) or the shot has no people (screens, objects); the handoff lists these as
+  // "AI-tagged" so the editor can swap any that look wrong.
+  const people = Array.isArray(meta.people) ? meta.people : [];
+  const described = [...tags, ...people, meta.setting].filter(v => typeof v === 'string').map(fold);
+  return described.some(v => /\bindian?\b/u.test(v)) || !people.length ? 'ai-tagged' : 'needs-provenance';
 }
 
 function categoryMatches(category, relative, file, metadata, override) {

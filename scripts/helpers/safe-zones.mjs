@@ -14,15 +14,16 @@ export function safeZone(intake, options = {}) {
       width > 8192 || height > 8192 || width * height > 20000000 || Math.abs(width * baseHeight / baseWidth - height) > 1) {
     throw new Error('Frame dimensions must match the approved aspect ratio and fit within 20 megapixels.');
   }
-  const ad = intake.type.startsWith('ad-');
   let name = 'HOET title-safe fallback (10%)';
   let margins = [0.1, 0.1, 0.1, 0.1];
-  if (intake.ratio === '9:16') {
-    // Every vertical video must fit both Meta Reels and YouTube Shorts: take the stricter side of each.
-    // Meta Reels: 6% sides, 14% top, 35% bottom. Shorts: 48/1080 left, 288/1920 top, 192/1080 right, 672/1920 bottom.
-    // Ads keep 40% at the bottom so the editor can add the disclaimer by hand.
-    name = ad ? 'Meta Reels + YouTube Shorts (ads, disclaimer room)' : 'Meta Reels + YouTube Shorts';
-    margins = [0.06, 288 / 1920, 192 / 1080, ad ? 0.4 : 672 / 1920];
+  if (intake.ratio === '9:16' || intake.ratio === '4:5') {
+    // HOET's Meta safe-zone overlays (editor, 3 Dec 2026): inner edge of the green box measured from
+    // Signal Mint/Safezone/META_SAFEZONE_OVERLAY_9x16_1080x1920.png (x 64–1016, y 252–1589) and
+    // META_SAFEZONE_OVERLAY_4x5_1080x1350.png (x 74–1006, y 82–1139). Logo, headline, price, CTA and specs stay inside.
+    name = 'HOET Meta safe zone ' + intake.ratio;
+    margins = intake.ratio === '9:16'
+      ? [64 / 1080, 252 / 1920, 64 / 1080, 331 / 1920]
+      : [74 / 1080, 82 / 1350, 74 / 1080, 211 / 1350];
   } else if (intake.ratio === '16:9') {
     name = 'Google horizontal overlay, conservative rectangle';
     margins = [38 / 1920, 183 / 1080, 162 / 1920, 387 / 1080];

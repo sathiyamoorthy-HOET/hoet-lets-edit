@@ -5,4 +5,4 @@
 3. Prepare safe-zone captions (`ae-captions` MOGRT) with the shared helper and approved style. Prepare lower-third/super text and timing as a project-local handoff. For a cold-open hook, a two-step concept flowchart or a statistic, render one from the [hook templates](../hook-templates/SKILL.md).
 4. Keep logos and key text inside the 16:9 safe zone. For videos at least 25 seconds long, preserve the final 5–20 seconds for YouTube end-screen elements.
 5. Note music/SFX candidates, linked source paths, and any gaps for the editor. Check safe zones and caption/super overlap.
-6. Editor applies graphics, checks the sequence, reviews, and exports manually.
+6. Everything is placed automatically; the editor only reviews and exports.

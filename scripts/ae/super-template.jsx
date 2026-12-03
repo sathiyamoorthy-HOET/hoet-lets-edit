@@ -104,7 +104,13 @@
   for (i = 0; i < options.length; i++) {
     comp.layer('Controls').property('ADBE Effect Parade').property(options[i][0]).property(1).addToMotionGraphicsTemplateAs(comp, options[i][0]);
   }
-  comp.exportAsMotionGraphicsTemplate(true, S.mogrts);
+  // Close the undo group before exporting (export inside it gives "Undo group mismatch"), save the project
+  // ourselves (export otherwise asks "needs to be saved first"), and suppress export dialogs such as
+  // "fonts were not synced from Adobe" so the build stays hands-off.
   app.endUndoGroup();
+  if (app.project.file) app.project.save();
+  else app.project.save(new File(new Folder(S.mogrts).parent.parent.fsName + "/AE Project.aep"));
+  app.beginSuppressDialogs();
+  try { comp.exportAsMotionGraphicsTemplate(true, S.mogrts); } finally { app.endSuppressDialogs(false); }
   return S.mogrts + '/' + cname + '.mogrt';
 })();

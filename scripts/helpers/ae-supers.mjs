@@ -42,13 +42,16 @@ export function pickBand(zone, faces, { pad, captionRoom, height }) {
 
 const words = text => text.toLowerCase().replace(/[^\p{L}\p{N}₹$%]+/gu, ' ').trim();
 
+// intake.brand defaults to 'none' (workflow.mjs); never name files after that.
+const brandName = w => (w.intake.brand && w.intake.brand !== 'none' ? w.intake.brand : 'HOET');
+
 // ONE super template per project (editor request, 2 Dec 2026: no MOGRT per title). Built once in After Effects with
 // the approved fonts, colours and look; reused for every super by setting its fields in Premiere.
 export function superTemplate(project, workflow, spec = {}) {
   const zone = safeZone(workflow.intake);
   const colours = readJson(path.join(workflow.dir, 'approved-colours.json')).proposal.colours;
   const fonts = workflow.intake.picks?.fonts ?? {};
-  const name = spec.template ?? (workflow.intake.brand ?? 'HOET') + ' Super';
+  const name = spec.template ?? brandName(workflow) + ' Super';
   const mogrts = childDirectory(project, 'Graphics', 'Templates');
   const file = path.join(mogrts, name + '.mogrt');
   if (fs.existsSync(file) && !spec.rebuild) return { file, zone, built: false };
@@ -112,7 +115,7 @@ export function buildCaptions(project, workflow, input, spec = {}) {
     .map(c => ({ text: c.text, in: c.startMs / 1000, out: c.endMs / 1000 }));
   if (!cues.length) throw new Error('The caption SRT has no cues.');
   const settings = {
-    comp: spec.comp ?? (workflow.intake.brand ?? 'HOET') + ' Captions',
+    comp: spec.comp ?? brandName(workflow) + ' Captions',
     width: zone.width, height: zone.height, fps: spec.fps ?? 30, duration: workflow.intake.durationSeconds,
     zone, pad, band: [zone.y2 - captionRoom, zone.y2 - pad / 2],
     font: spec.font ?? fonts.primary, size: spec.size ?? 58,

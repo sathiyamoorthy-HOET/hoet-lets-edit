@@ -42,8 +42,14 @@
   for (var k = layers.length - 1; k >= 0; k--) {
     layers[k].property('ADBE Text Properties').property('ADBE Text Document').addToMotionGraphicsTemplateAs(comp, layers[k].name);
   }
-  comp.exportAsMotionGraphicsTemplate(true, S.mogrts);
+  // Close the undo group before exporting (export inside it gives "Undo group mismatch"), save the project
+  // ourselves (export otherwise asks "needs to be saved first"), and suppress export dialogs such as
+  // "fonts were not synced from Adobe" so the build stays hands-off.
   app.endUndoGroup();
+  if (app.project.file) app.project.save();
+  else app.project.save(new File(new Folder(S.mogrts).parent.parent.fsName + "/AE Project.aep"));
+  app.beginSuppressDialogs();
+  try { comp.exportAsMotionGraphicsTemplate(true, S.mogrts); } finally { app.endSuppressDialogs(false); }
   return '{"mogrt":"' + (S.mogrts + '/' + cname + '.mogrt').replace(/\\/g, '\\\\').replace(/"/g, '\\"') +
     '","left":' + Math.round(cx - widest / 2) + ',"right":' + Math.round(cx + widest / 2) +
     ',"top":' + Math.round(S.band[0]) + ',"bottom":' + Math.round(S.band[1]) + ',"minScale":' + Math.round(maxScale * 100) + '}';

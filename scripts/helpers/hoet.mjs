@@ -14,6 +14,7 @@ import { finishStock, moveAi, pickLibrary, receiveStock, savePrompt } from './me
 import { renderHook, templates as hookTemplates } from './hook-templates.mjs';
 import { runInAfterEffects } from './ae.mjs';
 import { buildCaptions, buildSupers } from './ae-supers.mjs';
+import { installPremiereMcp } from './premiere-mcp.mjs';
 
 const commands = new Map([
   ['setup-check', [[], () => inspectSetup()]],
@@ -74,6 +75,7 @@ const commands = new Map([
     finishStock(libraryPath(), workflow, required(values, 'receipt')))]],
   ['ai-move', [['project', 'run', 'input', 'kind'], withRun((project, workflow, values) =>
     moveAi(project, libraryPath(), workflow, required(values, 'input'), required(values, 'kind')))]],
+  ['install-premiere-mcp', [['root'], values => installPremiereMcp(values.root)]],
   ['ae-run', [['script', 'timeout'], values => runInAfterEffects(required(values, 'script'), Number(values.timeout ?? 600))]],
   ['ae-supers', [['project', 'run', 'input'], withRun((project, workflow, values) => buildSupers(project, workflow, required(values, 'input')))]],
   ['ae-captions', [['project', 'run', 'input'], withRun((project, workflow, values) => buildCaptions(project, workflow, required(values, 'input')))]],
