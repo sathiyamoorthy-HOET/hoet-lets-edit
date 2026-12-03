@@ -19,7 +19,7 @@ Use the Node helpers at `${CLAUDE_PLUGIN_ROOT}/scripts/helpers/hoet.mjs`. Treat 
    3. Supers (`ae-supers`), one per key line.
    4. Hook: `hook-render` an animated hook for the first 3 s from the picked styles.
    5. Motion graphics: every picked graphic/icon/button/list/grid style (GFX, ICO, BTN, SH, LI, ST, …) is used at least once where the script names tools, steps, numbers or features; render with `hook-render`/the motion-graphics skill and place on V4+.
-   6. B-roll: `media-pick --broll` for each scene without a graphic; place picks (verified or AI-tagged) on V2. Gaps go in the handoff, never a question.
+   6. B-roll: `media-pick --broll` for each scene without a graphic; place picks (verified or AI-tagged) on V2. For every slot MediaVault can't fill (B-roll, music, SFX), pick exact Envato clips with the Envato connector from that line's content and add `ENVATO <ID>` markers (`${CLAUDE_PLUGIN_ROOT}/skills/broll-music-sfx/SKILL.md`, Envato picks); never a question.
    7. Music and SFX: `media-pick --music --sfx`, then mix with `${CLAUDE_PLUGIN_ROOT}/skills/audio-mix/SKILL.md` (all inside Premiere: voice clean-up, levels, ducking, limiter; no panning unless the editor asks; -14 LUFS set by Loudness Normalization at export).
    8. Colour grade: follow `${CLAUDE_PLUGIN_ROOT}/skills/colour-grade/SKILL.md` on the main clip and every placed B-roll (HDR → Rec.709 first).
    9. CTA end card: `CtaOutro` from the hook templates in the last 5 s, plus the logo at the brand mention and CTA.
